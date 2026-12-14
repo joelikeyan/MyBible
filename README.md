@@ -2,6 +2,18 @@
 
 MyBible is an Expo and React Native Bible reader with English and original-language chapter rendering, local notes and highlights, offline device speech, optional AI study tools, and secure ElevenLabs voice cloning and read-aloud playback.
 
+## Which project is this?
+
+This is the earlier MyBible reader. Its source lives in this repository. The related [MyBibleApp repository](https://github.com/joelikeyan/MyBibleApp) currently holds a short description. Keep the Expo source, server, tests and assets here. The separate final Bible Hub build has its own source and release history.
+
+This branch builds on [the service cleanup in PR 27](https://github.com/joelikeyan/MyBible/pull/27). The archived text snapshot with an APK extension was a development export. Use Expo to run the app. The existing Expo slug is retained so the project identity stays stable.
+
+### Available features
+
+- Built-in narration uses the device. The speaker buttons can read individual verses. Synchronized word highlighting is unverified.
+- The included server provides health, voice-clone and read-aloud routes. It needs a private ElevenLabs key. Tests use a mock provider.
+- AI study and authenticated API.Bible calls require additional backend routes. Setting the base URL alone will not supply them. Public chapter requests use the sources listed below.
+
 ## Architecture
 
 - `src/screens`: mobile workflows and navigation targets.
@@ -27,12 +39,10 @@ Provider credentials never belong in the Expo bundle. The ElevenLabs key remains
 ```powershell
 npm ci
 Copy-Item .env.example .env.local
-npx -y @elevenlabs/cli@latest onboard init
-npx -y @elevenlabs/cli@latest onboard connect --env-path .env.local
 npm run check
 ```
 
-Run the API and Expo app in separate terminals:
+For cloned narration, configure the server key in the ignored `.env.local` and point the public app URL at that server. Keep provider keys out of Expo public variables. Run the API and Expo app in separate terminals.
 
 ```powershell
 npm run api
@@ -41,11 +51,11 @@ npm start
 
 `EXPO_PUBLIC_MYBIBLE_API_URL` is required for AI study, API.Bible, voice cloning, and cloned-voice read-aloud. Built-in narrator profiles continue to use offline device speech. Public KJV, Hebrew, and Greek chapter retrieval does not require provider credentials.
 
-For Android Emulator access to a Windows-hosted API, use `http://10.0.2.2:3000`. For a physical device, use the development computer's LAN address and allow the API port through Windows Firewall.
+For Android Emulator access to a Windows-hosted API, use `http://10.0.2.2:3000`. For a physical device, keep the gateway on a trusted connection. Its default loopback listener is only reachable on the host. Do not expose this unauthenticated gateway to the Internet.
 
 ## MyBible API Contract
 
-The mobile client uses these endpoints:
+The mobile client expects the following endpoints. The included gateway implements the three voice routes only.
 
 - `POST /v1/ai/questions` with `{ "question": string, "context"?: string }`.
 - `POST /v1/ai/study-guides` with `{ "book": string, "chapter": number }`.
